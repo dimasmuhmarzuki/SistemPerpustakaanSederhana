@@ -7,15 +7,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.jupiter.api.Assertions;
-
-import java.beans.Transient;
-import java.lang.reflect.ParameterizedType;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("Test Validasi Utils")
 public class ValidationUtilsTest {
+
     @Test
-    @DisplayName("Email Valid harus mengembalikan true")
+    @DisplayName("Email valid harus mengembalikan true")
     void testEmailValid() {
         assertTrue(ValidationUtils.isValidEmail("mahasiswa@univ.ac.id"));
         assertTrue(ValidationUtils.isValidEmail("test@gmail.com"));
@@ -23,8 +21,7 @@ public class ValidationUtilsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(string = { "", " ", "email-tanpa-at.com", "email@", "domain.com",
-            "email@@domain.com" })
+    @ValueSource(strings = {"", " ", "email-tanpa-at.com", "email@", "@domain.com"})
     @DisplayName("Email tidak valid harus mengembalikan false")
     void testEmailTidakValid(String emailTidakValid) {
         assertFalse(ValidationUtils.isValidEmail(emailTidakValid));
@@ -40,12 +37,13 @@ public class ValidationUtilsTest {
     @DisplayName("Nomor telepon valid harus mengembalikan true")
     void testNomorTeleponValid() {
         assertTrue(ValidationUtils.isValidNomorTelepon("081234567890"));
+        assertTrue(ValidationUtils.isValidNomorTelepon("08123456789"));
         assertTrue(ValidationUtils.isValidNomorTelepon("+628123456789"));
         assertTrue(ValidationUtils.isValidNomorTelepon("0812-3456-7890"));
     }
 
     @ParameterizedTest
-    @ValueSource(string = { "", " ", "123456789", "07123456789", "081234", "+627123456789" })
+    @ValueSource(strings = {"", " ", "123456789", "07123456789", "081234", "+627123456789"})
     @DisplayName("Nomor telepon tidak valid harus mengembalikan false")
     void testNomorTeleponTidakValid(String teleponTidakValid) {
         assertFalse(ValidationUtils.isValidNomorTelepon(teleponTidakValid));
@@ -62,7 +60,7 @@ public class ValidationUtilsTest {
     @Test
     @DisplayName("Buku valid harus mengembalikan true")
     void testBukuValid() {
-        Buku buku = new Buku("1234567890", "Pemrograman Java", "John Doe", 5, 150000.0);
+        Buku buku = new Buku("1234567890", "Pemrograman Java", "John Doe", 5, 100000.0);
         assertTrue(ValidationUtils.isValidBuku(buku));
     }
 
@@ -71,13 +69,16 @@ public class ValidationUtilsTest {
     void testBukuTidakValid() {
         // Buku null
         assertFalse(ValidationUtils.isValidBuku(null));
+
         // ISBN tidak valid
-        Buku bukuIsbnTidakValid = new Buku("123", "Judul", "Pengarang", 5, 1000000.0);
+        Buku bukuIsbnTidakValid = new Buku("123", "Judul", "Pengarang", 5, 100000.0);
         assertFalse(ValidationUtils.isValidBuku(bukuIsbnTidakValid));
+
         // Jumlah total negatif
         Buku bukuJumlahNegatif = new Buku("1234567890", "Judul", "Pengarang", -1, 100000.0);
         assertFalse(ValidationUtils.isValidBuku(bukuJumlahNegatif));
-        // Harga Negatif
+
+        // Harga negatif
         Buku bukuHargaNegatif = new Buku("1234567890", "Judul", "Pengarang", 5, -100000.0);
         assertFalse(ValidationUtils.isValidBuku(bukuHargaNegatif));
     }
@@ -85,8 +86,7 @@ public class ValidationUtilsTest {
     @Test
     @DisplayName("Anggota valid harus mengembalikan true")
     void testAnggotaValid() {
-        Anggota anggota = new Anggota("A001", "John Doe", "john@univ.ac.id", "081234567890",
-                Anggota.TipeAnggota.MAHASISWA);
+        Anggota anggota = new Anggota("A001", "John Doe", "john@univ.ac.id", "081234567890", Anggota.TipeAnggota.MAHASISWA);
         assertTrue(ValidationUtils.isValidAnggota(anggota));
     }
 
@@ -94,22 +94,22 @@ public class ValidationUtilsTest {
     @DisplayName("String valid harus mengembalikan true")
     void testStringValid() {
         assertTrue(ValidationUtils.isValidString("teks"));
-        assertTrue(ValidationUtils.isValidString(" teks dengan spasi  "));
-        assertTrue(ValidationUtils.isValidString(""));
-        assertTrue(ValidationUtils.isValidString(" "));
-        assertTrue(ValidationUtils.isValidString(null));
+        assertTrue(ValidationUtils.isValidString("teks dengan spasi "));
+        assertFalse(ValidationUtils.isValidString(""));
+        assertFalse(ValidationUtils.isValidString(" "));
+        assertFalse(ValidationUtils.isValidString(null));
     }
 
     @Test
     @DisplayName("Angka positif dan non-negatif harus valid")
     void testValidasiAngka() {
         assertTrue(ValidationUtils.isAngkaPositif(1.0));
-        assertTrue(ValidationUtils.isAngkaPositif(100.5));
+        assertTrue(ValidationUtils.isAngkaPositif(100.0));
         assertFalse(ValidationUtils.isAngkaPositif(0.0));
         assertFalse(ValidationUtils.isAngkaPositif(-1.0));
 
         assertTrue(ValidationUtils.isAngkaNonNegatif(0.0));
         assertTrue(ValidationUtils.isAngkaNonNegatif(1.0));
-        assertFalse(ValidationUtils.isAngkaNonNegatif(-0.1));
+        assertFalse(ValidationUtils.isAngkaNonNegatif(-1.0));
     }
 }

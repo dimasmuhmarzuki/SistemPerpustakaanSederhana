@@ -1,10 +1,18 @@
 package com.praktikum.testing.repository;
 
-import com.praktikum.testing.mode.Buku;
+import com.praktikum.testing.model.Buku;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+/**
+ * Mock implementation dari RepositoryBuku untuk keperluan testing
+ * Menggunakan in-memory storage dengan ConcurrentHashMap
+ *
+ * Catatan: Ini hanya untuk demo! Dalam test yang sebenarnya,
+ * sebaiknya gunakan Mockito untuk mocking repository.
+ */
 public class MockRepositoryBuku implements RepositoryBuku {
     private final Map<String, Buku> bukuMap = new ConcurrentHashMap<>();
 
@@ -13,7 +21,8 @@ public class MockRepositoryBuku implements RepositoryBuku {
         if (buku == null || buku.getIsbn() == null) {
             return false;
         }
-        //simulasi operasi simpan ke database
+
+        // Simulasi operasi simpan ke database
         bukuMap.put(buku.getIsbn(), buku);
         return true;
     }
@@ -26,65 +35,73 @@ public class MockRepositoryBuku implements RepositoryBuku {
         Buku buku = bukuMap.get(isbn);
         return Optional.ofNullable(buku);
     }
-   
+
     @Override
-    public List<Buku> cariByJudul( String judul) {
+    public List<Buku> cariByJudul(String judul) {
         if (judul == null || judul.trim().isEmpty()) {
             return new ArrayList<>();
         }
         return bukuMap.values().stream()
-        .filter(buku -> buku.getJudul().toLowerCase()
-        .contains(judul.toLowerCase().trim()))
-        .collect(Collectors.toList());
-
+                .filter(buku -> buku.getJudul().toLowerCase()
+                        .contains(judul.toLowerCase().trim()))
+                .collect(Collectors.toList());
     }
+
     @Override
     public List<Buku> cariByPengarang(String pengarang) {
-        if (pengarang == null || pengarang.trim().isEmpty())
-{
-    return new ArrayList<>();
-}
-return bukuMap.values().stream()
-.filter(buku ->buku.getPengarang().toLowerCase()
-.contains(pengarang.toLowerCase().trim()))
-.collect(Collectors.toList());    
-}
-@Override
-public boolean hapus (String isbn) {
-    if (isbn == null ) {
-        return false;
+        if (pengarang == null || pengarang.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        return bukuMap.values().stream()
+                .filter(buku -> buku.getPengarang().toLowerCase()
+                        .contains(pengarang.toLowerCase().trim()))
+                .collect(Collectors.toList());
     }
-    Buku bukuDihapus = bukuMap.remove(isbn);
-    return bukuDihapus != null;
-}
-@Override
-public boolean updateJumlahTersedia (String isbn, int jumlahTersediaBaru) {
-    if (isbn == null || jumlahTersediaBaru < 0) {
-        return false;
+
+    @Override
+    public boolean hapus(String isbn) {
+        if (isbn == null) {
+            return false;
+        }
+        Buku bukuDihapus = bukuMap.remove(isbn);
+        return bukuDihapus != null;
     }
-    Buku buku = bukuMap.get(isbn);
-    if (buku == null) {
-        return false;
+
+    @Override
+    public boolean updateJumlahTersedia(String isbn, int jumlahTersediaBaru) {
+        if (isbn == null || jumlahTersediaBaru < 0) {
+            return false;
+        }
+
+        Buku buku = bukuMap.get(isbn);
+        if (buku == null) {
+            return false;
+        }
+
+        // Cek apakah jumlah tersedia baru valid
+        if (jumlahTersediaBaru > buku.getJumlahTotal()) {
+            return false;
+        }
+
+        buku.setJumlahTersedia(jumlahTersediaBaru);
+        return true;
     }
-    //Cek apakah jumlah tersedia baru valid
-    if (jumlahTersediaBaru > buku.getJumlahTotal()) {
-        return false;
+
+    @Override
+    public List<Buku> cariSemua() {
+        return new ArrayList<>(bukuMap.values());
     }
-    buku.setJumlahTersedia(jumlahTersediaBaru);
-    return true;
-}
-@Override
-public List<Buku> cariSemua() {
-    return new ArrayList<>(bukuMap.values());
-}
-//utility methods untuk testing
-public void bersihkan() {
-    bukuMap.clear();
-}
-public int ukuran() {
-    return bukuMap.size();
-}
-public boolean mengandung(String isbn) {
-    return bukuMap.containsKey(isbn);
-}
+
+    // Utility methods untuk testing
+    public void bersihkan() {
+        bukuMap.clear();
+    }
+
+    public int ukuran() {
+        return bukuMap.size();
+    }
+
+    public boolean mengandung(String isbn) {
+        return bukuMap.containsKey(isbn);
+    }
 }
